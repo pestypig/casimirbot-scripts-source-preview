@@ -31,8 +31,8 @@ const json = (body: string): Record<string, unknown> => {
 };
 
 // A cold deployed service can take longer to answer its first request. Warm it
-// once before checking seven independent routes so a cold start does not look
-// like eight separate endpoint regressions.
+// once before checking independent routes so a cold start does not look like
+// separate endpoint regressions.
 await get("public landing", "/", (res, body) => html(res) &&
   body.includes("<title>CasimirBot</title>") && !body.includes("Opening workspace") &&
   !body.includes("Redirecting to"), 30_000);
@@ -40,8 +40,9 @@ await Promise.all([
   get("account page", "/account", res => html(res)),
   get("download page", "/download", res => html(res)),
   get("installation approval page", "/account/connect", res => html(res)),
-  get("browser workspace closed", "/desktop", res => res.status === 302 &&
-    res.headers.get("location") === "/"),
+  get("minimal service-room presence entry", "/desktop?service_room=shared_realtime_room%3Aqualification", res => html(res)),
+  get("public agent access guidance", "/agent-access", (res, body) => html(res) &&
+    body.includes("<title>Agent Access | CasimirBot</title>")),
   get("release metadata", "/api/desktop-release/latest", (res, body) =>
     res.status === 200 && json(body).schemaVersion === "casimir_desktop_release_status/1"),
   get("managed status", "/api/managed-ai/status", (res, body) =>

@@ -25,19 +25,27 @@ const componentSlug = (sourcePath: string): string =>
 
 export const buildGeneratedHelixControlIds = (
   rows: readonly PublicUiControlInventoryEntry[],
+  reservedIds: ReadonlySet<string> = new Set(),
 ): Map<string, string> => {
   const generated = new Map<string, string>();
   const seen = new Map<string, number>();
+  const used = new Set(reservedIds);
   for (const row of [...rows].sort((left, right) =>
-    left.source_path.localeCompare(right.source_path) || left.line - right.line,
+    left.source_path.localeCompare(right.source_path) || left.line - right.line || left.column - right.column,
   )) {
     const locatorSlug = row.locator_kind === "line"
       ? slug(row.element)
       : slug(row.locator) || slug(row.element);
     const base = `${row.surface_id}.${componentSlug(row.source_path)}.${locatorSlug}`;
-    const occurrence = (seen.get(base) ?? 0) + 1;
+    let occurrence = (seen.get(base) ?? 0) + 1;
+    let candidate = occurrence === 1 ? base : `${base}.${occurrence}`;
+    while (used.has(candidate)) {
+      occurrence += 1;
+      candidate = `${base}.${occurrence}`;
+    }
     seen.set(base, occurrence);
-    generated.set(row.control_id, occurrence === 1 ? base : `${base}.${occurrence}`);
+    used.add(candidate);
+    generated.set(row.control_id, candidate);
   }
   return generated;
 };
@@ -53,12 +61,12 @@ const candidates = inventory.filter(
     ),
 );
 const idCandidates = candidates.filter((entry) => entry.locator_kind !== "helix_control_id");
-const generatedIds = buildGeneratedHelixControlIds(idCandidates);
 const existingIds = new Set(
   inventory
     .filter((entry) => entry.locator_kind === "helix_control_id")
     .map((entry) => entry.locator),
 );
+const generatedIds = buildGeneratedHelixControlIds(idCandidates, existingIds);
 const candidatesByPath = new Map<string, PublicUiControlInventoryEntry[]>();
 for (const candidate of candidates) {
   const rows = candidatesByPath.get(candidate.source_path) ?? [];
@@ -80,8 +88,8 @@ for (const [sourcePath, rows] of [...candidatesByPath.entries()].sort(([left], [
     true,
     ts.ScriptKind.TSX,
   );
-  const rowByLineAndElement = new Map(
-    rows.map((row) => [`${row.line}:${row.element}`, row]),
+  const rowByLocationAndElement = new Map(
+    rows.map((row) => [`${row.line}:${row.column}:${row.element}`, row]),
   );
   const edits: Array<{ position: number; text: string; control_id: string }> = [];
   const visit = (node: ts.Node): void => {
@@ -91,9 +99,11 @@ for (const [sourcePath, rows] of [...candidatesByPath.entries()].sort(([left], [
         ? node
         : undefined;
     if (opening) {
-      const line = sourceFile.getLineAndCharacterOfPosition(opening.getStart()).line + 1;
+      const location = sourceFile.getLineAndCharacterOfPosition(opening.getStart());
+      const line = location.line + 1;
+      const column = location.character + 1;
       const tagName = opening.tagName.getText();
-      const row = rowByLineAndElement.get(`${line}:${tagName}`);
+      const row = rowByLocationAndElement.get(`${line}:${column}:${tagName}`);
       if (row) {
         const additions: string[] = [];
         if (row.locator_kind !== "helix_control_id") {
@@ -117,13 +127,13 @@ for (const [sourcePath, rows] of [...candidatesByPath.entries()].sort(([left], [
             control_id: row.control_id,
           });
         }
-        rowByLineAndElement.delete(`${line}:${tagName}`);
+        rowByLocationAndElement.delete(`${line}:${column}:${tagName}`);
       }
     }
     ts.forEachChild(node, visit);
   };
   visit(sourceFile);
-  unresolvedControlIds.push(...[...rowByLineAndElement.values()].map((row) => row.control_id));
+  unresolvedControlIds.push(...[...rowByLocationAndElement.values()].map((row) => row.control_id));
   if (edits.length === 0) continue;
   let nextSource = sourceText;
   for (const edit of edits.sort((left, right) => right.position - left.position)) {

@@ -1,0 +1,88 @@
+{
+  "observed_at": "2026-11-13T13:46:57.339471+00:00",
+  "public_base_head": "16cec786cfabaad81ec58781707b576edbbc50d4",
+  "canonical_base_head": "2113d0e7547b018220da38d6adc4f36b5718fcd4",
+  "canonical_frozen_source_commit": null,
+  "source_frozen": false,
+  "published": false,
+  "files": [
+    {
+      "path": "scripts/lib/helix-shared-live-room-live-acceptance.ts",
+      "canonical_sha256": "736ec7bd13b3e8f5a9762a6ecc1b8753040562437a6deb67e603bb5fffb57fcc",
+      "export_sha256": "736ec7bd13b3e8f5a9762a6ecc1b8753040562437a6deb67e603bb5fffb57fcc",
+      "previous_public_sha256": "6572dda3bf309dfc9dafe84c7942df5a8a8685e5d1fd5aabfe29b98c8f6280fd",
+      "bytes": 81612,
+      "transformation": "CRLF to LF"
+    },
+    {
+      "path": "scripts/verify-domain-launch.ts",
+      "canonical_sha256": "365618d2c6065774ac460e41277ddcfbf67c8441e570ca9e29beef4e777a7c4e",
+      "export_sha256": "bac368f42811e389d77364dc1385772851cc4c48f83317808485c7c9cb6f576e",
+      "previous_public_sha256": "7ed3cf5eea1024a263db63853f9a9b7de46aed3f362f5701683d194545ce1ac5",
+      "bytes": 3920,
+      "transformation": "CRLF to LF"
+    },
+    {
+      "path": "scripts/verify-site-delivery.ts",
+      "canonical_sha256": "578c9cd3a738d402d7fc412b87c10ce8bb13a488d06669969603d4f19d40468e",
+      "export_sha256": "d21f4d5530df82c1287d7f357a538c5a88b1a6dc0b25b365403a796abdac0ca9",
+      "previous_public_sha256": "e407d723bccaade62097d1d45041b9d0286e6547c169411d1b0f53d9c4bdbe70",
+      "bytes": 3545,
+      "transformation": "CRLF to LF"
+    },
+    {
+      "path": "scripts/public-context-reflection-matrix.ts",
+      "canonical_sha256": "ea79329daf78f6a573ac8568592b4a44d8e96442bea2af37bfb169e794ee51d7",
+      "export_sha256": "ea79329daf78f6a573ac8568592b4a44d8e96442bea2af37bfb169e794ee51d7",
+      "previous_public_sha256": "a845d3269a1381c63572ea887d8c19d43337e4e7b00583ce8631db61c2353c00",
+      "bytes": 65172,
+      "transformation": "CRLF to LF"
+    },
+    {
+      "path": "scripts/replit-deployment-compact.cjs",
+      "canonical_sha256": "5ed9167c0c202c847db4ba4ad5a45da05ab1f76ce564a70566bf2f8194186e4b",
+      "export_sha256": "5ed9167c0c202c847db4ba4ad5a45da05ab1f76ce564a70566bf2f8194186e4b",
+      "previous_public_sha256": "5802649f78cf980915ea57a8342e66cefe3f1458b2d880c1cb1b81f7e35d0b11",
+      "bytes": 2121,
+      "transformation": "CRLF to LF"
+    },
+    {
+      "path": "scripts/replit-production-smoke.mjs",
+      "canonical_sha256": "c9aeed3efc330a555a4a6e2cd66dcbf3dd97157a9e951cdec20f63deb20e1b51",
+      "export_sha256": "389b91bb5d4816cb6edff271135799bb63f5f78703a58acac7aa96f972555acd",
+      "previous_public_sha256": "23f8301db676611638f46c0a73a6b933cb954dca0bc6bf27b9771267a2d756ec",
+      "bytes": 21072,
+      "transformation": "CRLF to LF"
+    },
+    {
+      "path": "scripts/replit-production-smoke-env.mjs",
+      "canonical_sha256": "2b6d3b9c6ac3ed686ca89f4cfdf427c293d6118a6f2636e41a3b8d0ef88450ae",
+      "export_sha256": "2b6d3b9c6ac3ed686ca89f4cfdf427c293d6118a6f2636e41a3b8d0ef88450ae",
+      "previous_public_sha256": null,
+      "bytes": 488,
+      "transformation": "CRLF to LF"
+    },
+    {
+      "path": "scripts/replit-production-smoke-env.test.mjs",
+      "canonical_sha256": "f3b244f9caf129f087a12e59e2d5746a7b5e318cce759d93fef6ad14c92c424a",
+      "export_sha256": "f3b244f9caf129f087a12e59e2d5746a7b5e318cce759d93fef6ad14c92c424a",
+      "previous_public_sha256": null,
+      "bytes": 837,
+      "transformation": "CRLF to LF"
+    }
+  ],
+  "review": [
+    "Room catalog conformance now accepts the explicit capacity_profile property; no room or provider operation was executed for this export.",
+    "Domain probe accepts server-rendered public Agent Access guidance. This fixes the obsolete redirect expectation; all requests remain read-only and unauthenticated.",
+    "Static site delivery checks compiled guide anchors, Fabric dependency links and the minimal room presence entry. Its fallback-only /agent-access redirect differs intentionally from the full server discovery route.",
+    "Public reflection matrix adds authored positive/adversarial fixtures, reference URL updates, a bounded procedural directory and 32 KiB payload check. Expected values are test expectations, not evidence that referenced scientific or civic conclusions are established.",
+    "Deployment compaction retries removal and narrowly tolerates busy/nonempty Replit-managed cache. Script can remove .git in its deployment copy; not executed in the checkout or proposal.",
+    "Production smoke strips personal P1, factor/signing and private Discord rollout environment values before starting its pg-mem fixture server. Only the stripping helper is exercised here; full deployment smoke remains separate."
+  ],
+  "limits": [
+    "Private working-copy proposal only; no index staging, commit, push or release.",
+    "Server/static, public-context implementation, generated site/data, credentials and deployment environment remain external; not a standalone runnable distribution.",
+    "Existing public scripts outside these eight paths are retained, not requalified by this review.",
+    "Final source freeze, current public-head readback, coordinated release and installed acceptance remain pending."
+  ]
+}

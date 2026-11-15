@@ -1,0 +1,29 @@
+{
+  "status": "unpublished consolidated candidate disclosure",
+  "scope": "Omitted direct dependencies; selected source only, not a standalone application or test suite.",
+  "files": [
+    {
+      "path": "server/db/client.ts",
+      "category": "database_runtime",
+      "reason": "Database runtime and these unselected migrations are omitted. No database rows, migration runner or complete schema/deployment is supplied.",
+      "referenced_by": [
+        "scripts/benchmark-local-snapshot-writer.ts",
+        "scripts/provision-private-managed-ai-developer.ts"
+      ]
+    },
+    {
+      "path": "server/services/helix-ask/workstation-tool-gateway/registry.ts",
+      "category": "central_dispatch",
+      "reason": "Central MCP/workstation dispatch and policy implementation is not included in this selected snapshot. Imported interfaces do not constitute a complete tool server or grant capability access.",
+      "referenced_by": [
+        "scripts/helix-ask-observation-coverage-audit.ts",
+        "scripts/helix-ask-provider-gateway-trace.ts"
+      ]
+    }
+  ],
+  "limits": [
+    "No transitive dependency completeness or standalone-build claim.",
+    "Source publication, final source freeze, installed acceptance and existing native/research evidence holds remain open.",
+    "No additional omitted code has been silently copied into a public source proposal."
+  ]
+}

@@ -8,6 +8,7 @@ import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import { verifyReplitBuildMeta } from "./replit-build-meta.mjs";
+import { stripPersonalP1Environment } from "./replit-production-smoke-env.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const timeoutMs = Math.max(10_000, Number(process.env.REPLIT_PRODUCTION_SMOKE_TIMEOUT_MS ?? 240_000));
@@ -45,6 +46,9 @@ const sanitizeEnvironment = (port) => {
   ]) {
     delete env[key];
   }
+  // The smoke server uses pg-mem, so it must not inherit production-only P1
+  // gates or their signing material from the deployment environment.
+  stripPersonalP1Environment(env);
   return {
     ...env,
     PORT: String(port),

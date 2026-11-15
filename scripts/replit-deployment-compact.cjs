@@ -29,6 +29,21 @@ for (const entry of developmentOnly) {
     process.stdout.write(`[replit] would exclude ${entry}\n`);
     continue;
   }
-  fs.rmSync(target, { recursive: true, force: true });
-  process.stdout.write(`[replit] excluded ${entry} from deployment image\n`);
+  try {
+    fs.rmSync(target, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+    process.stdout.write(`[replit] excluded ${entry} from deployment image\n`);
+  } catch (error) {
+    // Replit may recreate its own cache while the isolated publish copy is
+    // compacted. Keep that live platform cache if it races the removal; all
+    // other compaction failures still stop the build.
+    const activeReplitCache = path.join(root, ".cache", "replit");
+    const failedPath = typeof error?.path === "string" ? path.resolve(error.path) : "";
+    if (entry === ".cache" &&
+        (error?.code === "ENOTEMPTY" || error?.code === "EBUSY") &&
+        (failedPath === activeReplitCache || failedPath.startsWith(`${activeReplitCache}${path.sep}`))) {
+      process.stdout.write("[replit] retained active Replit-managed cache during compaction\n");
+      continue;
+    }
+    throw error;
+  }
 }

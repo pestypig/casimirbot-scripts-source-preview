@@ -39,13 +39,38 @@ try {
   const script = await fetch(`${base}${asset}`);
   assert.equal(script.status, 200);
   assert.match(script.headers.get("content-type") ?? "", /javascript/u);
+  const siteScript = await script.text();
+  assert.ok(siteScript.length > 0,
+    "The compiled site asset must not be empty");
+  assert.match(siteScript, /CasimirBot service room/u,
+    "The public-site entry must retain the minimal room presence view");
 
-  for (const route of ["/desktop", "/agent-access", "/docs/private.md"]) {
+  const gettingStarted = await fetch(`${base}/getting-started`);
+  assert.equal(gettingStarted.status, 200);
+  assert.ok((await gettingStarted.text()).includes(asset),
+    "The Getting Started route must serve the compiled public site");
+  for (const section of ["friends-and-shared-chats", "minecraft-companion-with-friends"]) {
+    assert.ok(siteScript.includes(`#${section}`) && siteScript.includes(`id:"${section}"`),
+      `The compiled guide must contain the ${section} link and its destination`);
+  }
+  for (const dependency of [
+    "https://fabricmc.net/use/server/",
+    "https://modrinth.com/mod/fabric-api/version/0.136.1%2B1.21.8",
+  ]) {
+    assert.ok(siteScript.includes(dependency), `The Minecraft guide must link to ${dependency}`);
+  }
+
+  const roomEntry = await fetch(`${base}/desktop?service_room=shared_realtime_room%3Aexact`);
+  assert.equal(roomEntry.status, 200);
+  assert.match(await roomEntry.text(), /<title>CasimirBot<\/title>/u);
+
+  for (const route of ["/agent-access", "/docs/private.md"]) {
     const response = await fetch(`${base}${route}`, { redirect: "manual" });
     assert.equal(response.status, 302, `${route} must not serve a workstation page`);
     assert.equal(response.headers.get("location"), "/");
+    await response.arrayBuffer();
   }
-  console.log("Public site delivery: standalone entry and asset served; workstation routes redirected.");
+  console.log("Public site delivery: standalone entry, guide links, minimal room presence, and asset served; workstation routes redirected.");
 } finally {
   if (server.listening)
     await new Promise<void>((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));

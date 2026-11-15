@@ -28,6 +28,7 @@ export type PublicUiControlInventoryEntry = {
   account_scope: HelixPublicUiAccountScope;
   source_path: string;
   line: number;
+  column: number;
   element: string;
   locator_kind:
     | "helix_control_id"
@@ -116,10 +117,59 @@ export const HELIX_PUBLIC_UI_SOURCE_SCOPES: readonly PublicUiSourceScope[] = [
 
 const normalizePath = (value: string): string => value.split(path.sep).join("/");
 
+// Source catalogs describe control templates, including a component's literal
+// prop default. Only identities use this resolution; authority stays literal.
+const readControlIdReference = (expression: ts.Identifier): string | undefined => {
+  const name = expression.text;
+  const names = (binding: ts.BindingName): string[] => ts.isIdentifier(binding)
+    ? [binding.text]
+    : binding.elements.flatMap(element => ts.isOmittedExpression(element) ? [] : names(element.name));
+  const literal = (value: ts.Expression | undefined) => value && ts.isStringLiteralLike(value)
+    ? value.text.trim() || undefined : undefined;
+  for (let parent: ts.Node | undefined = expression.parent; parent; parent = parent.parent) {
+    if (ts.isFunctionLike(parent)) {
+      let localShadow = false;
+      const scan = (node: ts.Node): void => {
+        if (node !== parent && ts.isFunctionLike(node)) return;
+        if (ts.isVariableDeclaration(node) && names(node.name).includes(name)) localShadow = true;
+        ts.forEachChild(node, scan);
+      };
+      scan(parent);
+      if (localShadow) return undefined;
+      for (const parameter of parent.parameters) {
+        if (!names(parameter.name).includes(name)) continue;
+        if (ts.isIdentifier(parameter.name)) return literal(parameter.initializer);
+        const find = (binding: ts.BindingPattern): string | undefined => {
+          for (const element of binding.elements) {
+            if (ts.isOmittedExpression(element) || !names(element.name).includes(name)) continue;
+            return ts.isIdentifier(element.name) ? literal(element.initializer) : find(element.name);
+          }
+          return undefined;
+        };
+        return find(parameter.name);
+      }
+    }
+  }
+  for (const statement of expression.getSourceFile().statements) {
+    if (!ts.isVariableStatement(statement)) continue;
+    for (const declaration of statement.declarationList.declarations) {
+      if (names(declaration.name).includes(name)) {
+        return (statement.declarationList.flags & ts.NodeFlags.Const) && ts.isIdentifier(declaration.name)
+          ? literal(declaration.initializer) : undefined;
+      }
+    }
+  }
+  return undefined;
+};
+
 const readStringAttribute = (
   attributes: ts.JsxAttributes,
   attributeName: string,
 ): string | undefined => {
+  if (attributes.properties.filter(candidate =>
+    ts.isJsxAttribute(candidate) && candidate.name.getText() === attributeName).length > 1) {
+    throw new Error(`Duplicate public control attribute: ${attributeName}`);
+  }
   const attribute = attributes.properties.find(
     (candidate): candidate is ts.JsxAttribute =>
       ts.isJsxAttribute(candidate) && candidate.name.getText() === attributeName,
@@ -132,6 +182,10 @@ const readStringAttribute = (
     ts.isStringLiteralLike(attribute.initializer.expression)
   ) {
     return attribute.initializer.expression.text.trim() || undefined;
+  }
+  if (attributeName === "data-helix-control-id" && ts.isJsxExpression(attribute.initializer) &&
+      attribute.initializer.expression && ts.isIdentifier(attribute.initializer.expression)) {
+    return readControlIdReference(attribute.initializer.expression);
   }
   return undefined;
 };
@@ -398,7 +452,9 @@ export const buildHelixPublicUiControlInventory = (
         if (opening) {
           const tagName = opening.tagName.getText();
           if (isInteractive(tagName, opening.attributes)) {
-            const line = sourceFile.getLineAndCharacterOfPosition(opening.getStart()).line + 1;
+            const location = sourceFile.getLineAndCharacterOfPosition(opening.getStart());
+            const line = location.line + 1;
+            const column = location.character + 1;
             const helixControlId = readStringAttribute(opening.attributes, "data-helix-control-id");
             const testId = readStringAttribute(opening.attributes, "data-testid");
             const id = readStringAttribute(opening.attributes, "id");
@@ -436,11 +492,12 @@ export const buildHelixPublicUiControlInventory = (
             const locator = locatorChoice[1].replace(/\s+/g, " ").slice(0, 160);
             inventory.push({
               schema: "helix.public_ui_control.v1",
-              control_id: `${scope.surface_id}:${relativePath}:line:${line}:${tagName}`,
+              control_id: `${scope.surface_id}:${relativePath}:line:${line}:column:${column}:${tagName}`,
               surface_id: scope.surface_id,
               account_scope: scope.account_scope,
               source_path: relativePath,
               line,
+              column,
               element: tagName,
               locator_kind: locatorChoice[0],
               locator,

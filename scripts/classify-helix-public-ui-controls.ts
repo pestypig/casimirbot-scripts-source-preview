@@ -72,8 +72,8 @@ for (const [sourcePath, rows] of [...candidatesByPath.entries()].sort(([left], [
     true,
     ts.ScriptKind.TSX,
   );
-  const rowByLineAndElement = new Map(
-    rows.map((row) => [`${row.entry.line}:${row.entry.element}`, row]),
+  const rowByLocationAndElement = new Map(
+    rows.map((row) => [`${row.entry.line}:${row.entry.column}:${row.entry.element}`, row]),
   );
   const edits: Array<{ start: number; end: number; text: string }> = [];
   const visit = (node: ts.Node): void => {
@@ -83,9 +83,11 @@ for (const [sourcePath, rows] of [...candidatesByPath.entries()].sort(([left], [
         ? node
         : undefined;
     if (opening) {
-      const line = sourceFile.getLineAndCharacterOfPosition(opening.getStart()).line + 1;
+      const location = sourceFile.getLineAndCharacterOfPosition(opening.getStart());
+      const line = location.line + 1;
+      const column = location.character + 1;
       const tagName = opening.tagName.getText();
-      const row = rowByLineAndElement.get(`${line}:${tagName}`);
+      const row = rowByLocationAndElement.get(`${line}:${column}:${tagName}`);
       if (row) {
         const attribute = opening.attributes.properties.find(
           (candidate): candidate is ts.JsxAttribute =>
@@ -98,7 +100,7 @@ for (const [sourcePath, rows] of [...candidatesByPath.entries()].sort(([left], [
             end: attribute.initializer.getEnd() - 1,
             text: row.next,
           });
-          rowByLineAndElement.delete(`${line}:${tagName}`);
+          rowByLocationAndElement.delete(`${line}:${column}:${tagName}`);
         }
       }
     }
@@ -106,7 +108,7 @@ for (const [sourcePath, rows] of [...candidatesByPath.entries()].sort(([left], [
   };
   visit(sourceFile);
   unresolvedControlIds.push(
-    ...[...rowByLineAndElement.values()].map((row) => row.entry.control_id),
+    ...[...rowByLocationAndElement.values()].map((row) => row.entry.control_id),
   );
   if (edits.length === 0) continue;
   let nextSource = sourceText;

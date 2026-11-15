@@ -354,7 +354,7 @@ const ROOM_TOOL_NESTED_INPUTS: Partial<
 > = {
   helix_room_create: {
     request: {
-      properties: { title: "string" },
+      properties: { title: "string", capacity_profile: "string" },
       required: [],
     },
   },

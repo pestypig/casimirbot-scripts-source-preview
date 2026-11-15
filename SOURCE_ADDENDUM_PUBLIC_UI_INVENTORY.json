@@ -1,0 +1,38 @@
+{
+  "observed_at": "2026-11-15T05:38:10.924038+00:00",
+  "status": "reviewed unpublished source proposal",
+  "canonical_base_commit": "2113d0e7547b018220da38d6adc4f36b5718fcd4",
+  "source_identity": "Recorded dirty main source; not a clean build of the base commit. Exact source/export hashes below.",
+  "scope": "Current public UI control identity and descriptive metadata reconciliation; no new gateway, route, account or game permission.",
+  "transformation": "CRLF normalized to LF only.",
+  "rights_review": "First-party modifications to existing selected CasimirBot source. No new dependencies, assets, datasets, private history, user fixtures or third-party copied content in this delta. Existing omissions and notices remain.",
+  "checks": [
+    "88 focused canonical tests pass; 16 inventory tests rerun after test typing correction.",
+    "Tooling compiler passes; all 66 annotated component syntax/behavior-source checks pass.",
+    "Three existing route authority bindings unchanged."
+  ],
+  "maturity": "Source-only preview; no installed, signed, public deployment or scientific maturity claim.",
+  "files": [
+    {
+      "path": "scripts/annotate-helix-public-ui-control-ids.ts",
+      "previous_export_sha256": "8e76d4a288bbda619d52c358ebacd13cfc94e2afa93e9090846f7fbebe8b1f3f",
+      "canonical_sha256": "004ba345adcbc0994295477dfd25b45f084f6cacc5843f400b40c3aebc2194a3",
+      "export_sha256": "dea0c681fd8f9f04c1d92e9f382173ae66021293218bbe1cd4c6f89314d51cd2",
+      "metadata_only_component": false
+    },
+    {
+      "path": "scripts/classify-helix-public-ui-controls.ts",
+      "previous_export_sha256": "f73da91137016b4afef49cdc8143b4c5e61dc67e9bfd07af027c3e0422e50c9b",
+      "canonical_sha256": "f6c3844537b9c95529ff6b72738e7558944b9b5436f91408a1720a07285695f0",
+      "export_sha256": "b477efbc688d8c07bfbd8927194831e21d12515e1f5f2d07f203080f3dc5d084",
+      "metadata_only_component": false
+    },
+    {
+      "path": "scripts/lib/helix-public-ui-control-inventory.ts",
+      "previous_export_sha256": "890c05b3d937e2b5ba68a7c4d4b6dcf93e8fc7f3d499c371f9601b20913cdb11",
+      "canonical_sha256": "5c4ff77f7a2c20def57d44ca8314f0a847e8fe96bc8355eb3ecd7f93bbcadb20",
+      "export_sha256": "8f81e253544e8feb9a86eae695b41d96e9a2fff48ba28552cc4b879ba29bf362",
+      "metadata_only_component": false
+    }
+  ]
+}
