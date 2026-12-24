@@ -1,0 +1,14 @@
+{
+  "canonical_commit": "af2d3b3ecfd0f5b79875bb7618bde585885d0c2a",
+  "scope": "Public control inventory generation",
+  "files": [
+    {
+      "path": "scripts/generate-helix-public-ui-control-catalog.ts",
+      "sha256": "9a3b658e6cd17034ef0a55e44a70db5b44d44a88ed00dffc28ace76bbac4d4c1"
+    },
+    {
+      "path": "scripts/lib/helix-public-ui-control-inventory.ts",
+      "sha256": "0a53c28ea075c9bc0e942c4460e036b393d555190b40d5713630945902531b92"
+    }
+  ]
+}

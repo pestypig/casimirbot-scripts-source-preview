@@ -60,6 +60,7 @@ const PUBLIC_PANEL_COMPONENTS: Record<string, string> = {
   "account-session": "client/src/components/workstation/AccountSessionPanel.tsx",
   "local-harness": "client/src/components/workstation/LocalHarnessPanel.tsx",
   "agent-access": "client/src/components/workstation/AgentAccessPanel.tsx",
+  "organic-interfaces": "client/src/components/workstation/OrganicInterfacesPanel.tsx",
   "workstation-clipboard-history": "client/src/components/workstation/WorkstationClipboardHistoryPanel.tsx",
   "docs-viewer": "client/src/components/DocViewerPanel.tsx",
   "image-lens": "client/src/components/workstation/ImageLensPanel.tsx",
@@ -162,7 +163,7 @@ const readControlIdReference = (expression: ts.Identifier): string | undefined =
   return undefined;
 };
 
-const readStringAttribute = (
+export const readStringAttribute = (
   attributes: ts.JsxAttributes,
   attributeName: string,
 ): string | undefined => {
@@ -256,7 +257,22 @@ const inferInteractionKind = (
 };
 
 const hasExplicitInteractionKind = (attributes: ts.JsxAttributes): boolean =>
-  Boolean(readStringAttribute(attributes, "data-helix-interaction-kind"));
+  ["observe", "navigate", "configure", "act", "human_only"].includes(
+    readStringAttribute(attributes, "data-helix-interaction-kind") ?? "",
+  );
+
+export function assertPublishableControls(entries: readonly PublicUiControlInventoryEntry[]) {
+  const seen = new Set<string>();
+  for (const entry of entries) {
+    if (entry.locator_kind !== "helix_control_id" || !entry.locator ||
+        entry.interaction_classification_source !== "explicit" ||
+        entry.authority_classification_source === "surface_default") {
+      throw Error("Missing explicit public control identity or classification at " + entry.control_id);
+    }
+    if (seen.has(entry.locator)) throw Error("Duplicate public control ID " + entry.locator);
+    seen.add(entry.locator);
+  }
+}
 
 const inferAuthority = (
   attributes: ts.JsxAttributes,

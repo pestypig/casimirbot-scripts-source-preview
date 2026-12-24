@@ -1,18 +1,14 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { buildHelixPublicUiControlInventory } from "./lib/helix-public-ui-control-inventory";
+import { assertPublishableControls, buildHelixPublicUiControlInventory } from "./lib/helix-public-ui-control-inventory";
 
 const repoRoot = path.resolve(process.cwd());
 const outputPath = path.join(repoRoot, "shared/helix-public-ui-control-catalog.generated.ts");
 const inventory = buildHelixPublicUiControlInventory(repoRoot);
-const fallbackOccurrences = new Map<string, number>();
+assertPublishableControls(inventory);
 const rows = inventory.map((entry) => ({
-  control_id: entry.locator_kind === "helix_control_id" ? entry.locator : (() => {
-    const occurrence = fallbackOccurrences.get(entry.control_id) ?? 0;
-    fallbackOccurrences.set(entry.control_id, occurrence + 1);
-    return `${entry.control_id}:occurrence:${occurrence}`;
-  })(),
+  control_id: entry.locator,
   surface_id: entry.surface_id,
   account_scope: entry.account_scope,
   interaction_kind: entry.interaction_kind,
