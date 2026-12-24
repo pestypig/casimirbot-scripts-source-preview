@@ -1,3 +1,7 @@
+## Public site delivery checks · December 24, 2026
+
+The [selected files](SOURCE_ADDENDUM_20261224.json) match canonical commit `5ed5386c7df2afde78fed6774aa6d07bdb6b5094`. All other files retain their earlier revisions. This partial source preview omits parts of the application, runtime dependencies and media. It does not establish release approval, hardware safety or live service access.
+
 ## Consolidated .83 source checkpoint
 
 The [frozen selected-source inventory](SOURCE_FREEZE_DESKTOP_ALPHA83.json) pins 504 selected paths to canonical commit `7e5414c4b2eaac794f8cb0a46bfa53570631c68a`, with exact export hashes and any declared transformations or exceptions. Earlier candidate notes below are historical preparation evidence. Existing omitted-dependency and license notices remain in force. This source-only checkpoint does not establish signed-desktop, website, scientific or live-game acceptance.

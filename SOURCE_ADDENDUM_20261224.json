@@ -1,0 +1,10 @@
+{
+  "canonical_commit": "5ed5386c7df2afde78fed6774aa6d07bdb6b5094",
+  "scope": "Public site delivery checks",
+  "files": [
+    {
+      "path": "scripts/verify-site-delivery.ts",
+      "sha256": "f0ff703af5278f189f2e38d470b98a88af73ad903efa9ff18435421ee62c80ff"
+    }
+  ]
+}

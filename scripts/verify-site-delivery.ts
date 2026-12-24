@@ -64,13 +64,24 @@ try {
   assert.equal(roomEntry.status, 200);
   assert.match(await roomEntry.text(), /<title>CasimirBot<\/title>/u);
 
+  const roboticsHeading = html.indexOf("<h3>From Minecraft to robotics</h3>");
+  const sectionEnd = html.indexOf("</section>", roboticsHeading);
+  assert.ok(roboticsHeading >= 0 && sectionEnd > roboticsHeading, "The homepage must contain the robotics section");
+  assert.match(html.slice(roboticsHeading, sectionEnd), /<a\s+href="\/remote-work">[^<>\s][^<>]*<\/a>/u,
+    "The homepage robotics section must link to the remote-work demo");
+  for (const route of ["/remote-work", "/remote-work/pilot", "/remote-work/pilot/session"]) {
+    const response = await fetch(`${base}${route}`, { redirect: "manual" });
+    assert.equal(response.status, 200, `${route} must serve the standalone site entry`);
+    assert.ok((await response.text()).includes(asset));
+  }
+
   for (const route of ["/agent-access", "/docs/private.md"]) {
     const response = await fetch(`${base}${route}`, { redirect: "manual" });
     assert.equal(response.status, 302, `${route} must not serve a workstation page`);
     assert.equal(response.headers.get("location"), "/");
     await response.arrayBuffer();
   }
-  console.log("Public site delivery: standalone entry, guide links, minimal room presence, and asset served; workstation routes redirected.");
+  console.log("Public site delivery: standalone entry, guide links, minimal room presence, remote-work routes, and asset served; workstation routes redirected.");
 } finally {
   if (server.listening)
     await new Promise<void>((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
