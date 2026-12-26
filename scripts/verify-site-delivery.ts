@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { once } from "node:events";
+import { build } from "esbuild";
 import express from "express";
 import { serveStatic, serveStaticAssets } from "../server/static";
 
@@ -44,6 +45,28 @@ try {
     "The compiled site asset must not be empty");
   assert.match(siteScript, /CasimirBot service room/u,
     "The public-site entry must retain the minimal room presence view");
+
+  // The HTML entry can load even when an imported Jobs module is missing or blocked.
+  // Resolve both static and lazy imports without writing a second bundle.
+  const { metafile } = await build({
+    absWorkingDir: path.join(repoRoot, "dist/site"),
+    entryPoints: [asset.slice(1)],
+    platform: "browser",
+    format: "esm",
+    bundle: true,
+    write: false,
+    metafile: true,
+  });
+  for (const file of Object.keys(metafile.inputs)) {
+    assert.match(file, /^assets\/[\w.-]+\.js$/u, `Unexpected site module: ${file}`);
+    assert.doesNotMatch(file, /\/__vite-browser-external/u,
+      "A Node-only import leaked into the public browser module graph");
+    if (`/${file}` === asset) continue;
+    const chunk = await fetch(`${base}/${file}`, { redirect: "manual" });
+    assert.equal(chunk.status, 200, `Missing site module: ${file}`);
+    assert.match(chunk.headers.get("content-type") ?? "", /javascript/u, `Invalid site module: ${file}`);
+    assert.ok((await chunk.text()).trim(), `Empty site module: ${file}`);
+  }
 
   const gettingStarted = await fetch(`${base}/getting-started`);
   assert.equal(gettingStarted.status, 200);
@@ -89,7 +112,7 @@ try {
     assert.equal(response.headers.get("location"), "/");
     await response.arrayBuffer();
   }
-  console.log("Verified the public entry, reasoning timeline, guide links, room presence, job demo, assets and workstation redirects.");
+  console.log("Verified the public entry, imported modules, reasoning timeline, guide links, room presence, job demo, assets and workstation redirects.");
 } finally {
   if (server.listening)
     await new Promise<void>((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));

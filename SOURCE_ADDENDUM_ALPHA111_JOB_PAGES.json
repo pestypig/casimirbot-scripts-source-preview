@@ -1,0 +1,10 @@
+{
+  "canonical_commit": "c7696db1b6eb76689b79735667999d34e47e3c9b",
+  "scope": "Job demo delivery checks",
+  "files": [
+    {
+      "path": "scripts/verify-site-delivery.ts",
+      "sha256": "df17e5a944bcab8a997ad398d18b020781c8519404ba720073e9de233bfd7a1a"
+    }
+  ]
+}

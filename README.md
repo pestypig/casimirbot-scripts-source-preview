@@ -1,3 +1,9 @@
+## Job demo delivery checks · December 26, 2026
+
+The public site verifier follows static and lazy JavaScript imports with esbuild, rejects Vite placeholders for Node-only modules and checks that the server returns JavaScript. The verifier requires a separate site build, server code, Express, esbuild and a TypeScript runtime.
+
+The [selected file](SOURCE_ADDENDUM_ALPHA111_JOB_PAGES.json) matches canonical commit `c7696db1b6eb76689b79735667999d34e47e3c9b`. Previous inventories apply to all other files.
+
 ## Public site delivery checks · December 26, 2026
 
 The verifier checks the current reasoning timeline, its accessible description, the homepage link to the job demo and the delivery of the existing routes. It relies on a separate compiled site, server code, Express and a TypeScript runtime. This source excerpt does not include a deployed service or an installer.
