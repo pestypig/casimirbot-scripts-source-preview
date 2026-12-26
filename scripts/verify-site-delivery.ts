@@ -64,11 +64,19 @@ try {
   assert.equal(roomEntry.status, 200);
   assert.match(await roomEntry.text(), /<title>CasimirBot<\/title>/u);
 
-  const roboticsHeading = html.indexOf("<h3>From Minecraft to robotics</h3>");
-  const sectionEnd = html.indexOf("</section>", roboticsHeading);
-  assert.ok(roboticsHeading >= 0 && sectionEnd > roboticsHeading, "The homepage must contain the robotics section");
-  assert.match(html.slice(roboticsHeading, sectionEnd), /<a\s+href="\/remote-work">[^<>\s][^<>]*<\/a>/u,
-    "The homepage robotics section must link to the remote-work demo");
+  const explanation = html.match(/<section\b[^>]*\bid="how-it-works"[^>]*>([\s\S]*?)<\/section>/u)?.[1];
+  assert.ok(explanation, "The homepage must explain how the agent works");
+  const timeline = explanation.match(/<figure\b[^>]*>([\s\S]*?)<\/figure>/u)?.[1];
+  assert.ok(timeline, "The reasoning explanation must include the timeline");
+  assert.match(timeline, /role="img"[^>]+aria-label="[^"]+"/u, "Describe the timeline for screen readers");
+  assert.match(timeline, /<svg\b[\s\S]*<path\b/u, "The timeline must draw its activity bars");
+  for (const role of ["Perception", "AI planning", "Execution", "Verification"]) {
+    assert.ok(timeline.includes(`>${role}<`), `Missing timeline role: ${role}`);
+  }
+  assert.doesNotMatch(timeline, /(?:Advis[eo]r|Reviewer) AI/iu,
+    "Only show roles active in the current companion");
+  assert.match(html, /<a\b[^>]*\bhref="\/remote-work"[^>]*>[^<>\s][^<>]*<\/a>/u,
+    "The homepage must link to the remote-work demo");
   for (const route of ["/remote-work", "/remote-work/pilot", "/remote-work/pilot/session"]) {
     const response = await fetch(`${base}${route}`, { redirect: "manual" });
     assert.equal(response.status, 200, `${route} must serve the standalone site entry`);
@@ -81,7 +89,7 @@ try {
     assert.equal(response.headers.get("location"), "/");
     await response.arrayBuffer();
   }
-  console.log("Public site delivery: standalone entry, guide links, minimal room presence, remote-work routes, and asset served; workstation routes redirected.");
+  console.log("Verified the public entry, reasoning timeline, guide links, room presence, job demo, assets and workstation redirects.");
 } finally {
   if (server.listening)
     await new Promise<void>((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));

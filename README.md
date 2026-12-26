@@ -1,3 +1,9 @@
+## Public site delivery checks · December 26, 2026
+
+The verifier checks the current reasoning timeline, its accessible description, the homepage link to the job demo and the delivery of the existing routes. It relies on a separate compiled site, server code, Express and a TypeScript runtime. This source excerpt does not include a deployed service or an installer.
+
+The [selected file](SOURCE_ADDENDUM_ALPHA111_DELIVERY.json) matches canonical commit `8624c245f74dbeee42e47b74a723209b403c342e`. Previous inventories apply to all other files.
+
 ## Public control inventory generation · December 24, 2026
 
 These [selected revisions](SOURCE_ADDENDUM_ALPHA105_SELECTION.json) match canonical commit `af2d3b3ecfd0f5b79875bb7618bde585885d0c2a`. The inventories below still apply to all other paths. This excerpt omits dependencies including private host services, additional shared modules and runtime assets. It cannot build the product on its own. Source availability does not grant access to a device or prove release acceptance.
